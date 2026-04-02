@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CryptoPlayground POC</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; background: #f3f4f6; }
+        .container { width: 100%; max-width: 900px; margin: 0 auto; background: #fff; padding: 20px; border-radius: 8px; }
+        textarea { width: 100%; min-height: 100px; }
+        input[type=text], select { width: 100%; padding: 8px; margin: 6px 0; box-sizing: border-box; }
+        .keys { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .result { margin-top: 20px; background: #eef2ff; padding: 10px; border-radius: 4px; word-break: break-all; }
+        .section { margin-bottom: 20px; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>CryptoPlayground POC</h1>
+    <p>Asymmetric + symmetric experiment with RSA/ECC/AES/Fernet using Python/Django.</p>
+
+    <form method="post">{% csrf_token %}
+        <div class="section">
+            <label>Algorithm</label>
+            <select name="algorithm" onchange="document.getElementById('action').value=this.value==='ecc'?'sign':'encrypt'">
+                <option value="rsa">RSA (encrypt/decrypt)</option>
+                <option value="ecc">ECC (sign/verify)</option>
+                <option value="aes">AES-GCM (encrypt/decrypt)</option>
+                <option value="fernet">Fernet (encrypt/decrypt)</option>
+            </select>
+        </div>
+
+        <div class="section">
+            <label>Plaintext / Payload</label>
+            <textarea name="plaintext">{{ plaintext }}</textarea>
+        </div>
+
+        <div class="section">
+            <label>RSA Private Key (PEM)</label>
+            <textarea name="rsa_private_key">{{ rsa_private_key }}</textarea>
+            <label>RSA Public Key (PEM)</label>
+            <textarea name="rsa_public_key">{{ rsa_public_key }}</textarea>
+        </div>
+
+        <div class="section">
+            <label>ECC Private Key (PEM)</label>
+            <textarea name="ec_private_key">{{ ec_private_key }}</textarea>
+            <label>ECC Public Key (PEM)</label>
+            <textarea name="ec_public_key">{{ ec_public_key }}</textarea>
+        </div>
+
+        <div class="section">
+            <label>AES 256 Key (Base64)</label>
+            <input type="text" name="aes_key" value="{{ aes_key }}" />
+            <label>Fernet Key</label>
+            <input type="text" name="fernet_key" value="{{ fernet_key }}" />
+        </div>
+
+        <input type="hidden" id="action" name="action" value="encrypt" />
+        <button type="submit" name="action" value="encrypt">Encrypt / Sign</button>
+        <button type="submit" name="action" value="decrypt">Decrypt / Verify</button>
+
+        <div class="section">
+            <label>Ciphertext / Signature</label>
+            <textarea name="ciphertext">{{ output }}</textarea>
+        </div>
+    </form>
+
+    <section class="result">
+        <h3>Output</h3>
+        <pre>{{ output }}</pre>
+    </section>
+
+    <section class="result">
+        <h3>Notes</h3>
+        <ul>
+            <li>RSA uses OAEP + SHA256 (asymmetric encryption).</li>
+            <li>ECC uses ECDSA signature and verification (asymmetric signing).</li>
+            <li>AES-GCM uses 256-bit key, random nonce embedded in output.</li>
+            <li>Fernet is AES-CBC w/ HMAC authentication (for easier learning).</li>
+        </ul>
+    </section>
+</div>
+</body>
+</html>
